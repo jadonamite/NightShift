@@ -1,0 +1,5 @@
+node_modules
+.state/
+runs/*.jsonl
+*.log
+.env*
