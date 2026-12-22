@@ -1,0 +1,339 @@
+
+.ln-app {
+  min-height: 100svh;
+  background: var(--frame);
+}
+
+.ln-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+div.ln-top-bar,
+nav.ln-bottom {
+  display: none;
+}
+
+aside.ln-side {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  aside.ln-side {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: 228px;
+    z-index: 40;
+    padding: 12px;
+    border-radius: 28px;
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--glass-shadow);
+  }
+}
+
+.ln-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px 16px;
+}
+
+.ln-brand > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ln-brand > span b {
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.ln-brand > span small {
+  font-size: 0.75rem;
+  color: var(--label-2);
+}
+
+.ln-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #1C1B1A;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.ln-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+.phone-bar .ln-badge {
+  width: 32px;
+  height: 32px;
+}
+
+.phone-bar .ln-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+nav.ln-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.ln-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--label-2);
+  font: 500 0.875rem/1 var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--dur-2) var(--ease-glide), background-color var(--dur-2) var(--ease-glide);
+}
+
+.ln-link:hover {
+  color: var(--foreground);
+  background: var(--sidebar-accent);
+}
+
+.ln-link[aria-current="page"] {
+  background: var(--nav-pill);
+  color: var(--nav-pill-foreground);
+  box-shadow: var(--nav-pill-shadow);
+}
+
+html.dark .ln-link[aria-current="page"] svg {
+  color: #5B73F0;
+}
+
+div.ln-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 6px 4px;
+  border-top: 1px solid var(--border);
+}
+
+div.ln-foot > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+div.ln-foot > span b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+div.ln-foot > span small {
+  font-size: 0.75rem;
+  color: var(--label-2);
+}
+
+.ln-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: #1C1B1A;
+  flex-shrink: 0;
+}
+
+main.ln-panel {
+  display: block;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  main.ln-panel {
+    padding-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    background: var(--background);
+  }
+
+  div.ln-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--glass);
+    color: var(--foreground);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  div.ln-top-bar b {
+    font-size: 0.9375rem;
+  }
+
+  nav.ln-bottom {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 40;
+    display: flex;
+    gap: 2px;
+    padding: 7px;
+    border-radius: 32px;
+    background: var(--glass);
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+
+  nav.ln-bottom button {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 56px;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    color: var(--label-2);
+    font: 600 0.6875rem/1 var(--font-sans);
+    cursor: pointer;
+  }
+
+  nav.ln-bottom button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  nav.ln-bottom button span {
+    white-space: nowrap;
+  }
+
+  nav.ln-bottom button[aria-current="page"] {
+    background: var(--nav-pill);
+    color: var(--nav-pill-foreground);
+  }
+
+  html.dark nav.ln-bottom button[aria-current="page"] svg {
+    color: #5B73F0;
+  }
+}
+
+@media (min-width: 768px) {
+  main.ln-panel {
+    margin: 12px 12px 12px 252px;
+    min-height: calc(100svh - 24px);
+    border-radius: 0;
+    background: var(--background);
+    overflow: hidden;
+  }
+}
+
+button.ln-theme {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+button.ln-theme:active {
+  transform: scale(0.96);
+}
+
+.ln-actions {
+  margin-top: 16px;
+  display: flex;
+}
+
+.ln-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 56px 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font: 500 0.9375rem/1 var(--font-outfit);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 160ms ease;
+}
+
+.ln-cta:active {
+  transform: scale(0.98);
+}
+
+.ln-cta-chip {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: #1C1B1A;
+  transition: transform 450ms var(--ease-glide);
+}
+
+.ln-cta:hover .ln-cta-chip {
+  transform: rotate(-12deg) scale(1.06);
+}
+
+.ln-side:focus-visible,
+.ln-bottom:focus-visible,
+.ln-top-bar button:focus-visible,
+.ln-cta:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln-link,
+  .ln-side,
+  .ln-bottom,
+  .ln-top-bar button,
+  .ln-cta {
+    transition: none !important;
+  }
+}

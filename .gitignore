@@ -7,4 +7,4 @@ runs/*
 # Real reports name private projects. Only the redacted sample is public.
 reports/*
 !reports/.gitkeep
-!reports/SAMPLE.md
+!reports/sample.html
