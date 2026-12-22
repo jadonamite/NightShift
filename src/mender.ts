@@ -213,7 +213,7 @@ async function quietly(ctx: MenderCtx, cmd: string[]): Promise<void> {
 async function runTool(
   tools: MenderTools,
   cmd: string[],
-  opts: { cwd?: string; timeoutMs: number } = { timeoutMs: 600_000 },
+  opts: { cwd?: string; timeoutMs: number },
 ): Promise<string> {
   const res = await tools.run(cmd[0], cmd.slice(1), opts);
   if (res.code !== 0) throw new CommandFailed(cmd);

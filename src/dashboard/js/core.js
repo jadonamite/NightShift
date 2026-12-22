@@ -93,16 +93,16 @@ function icon(name, size = 20) {
 
 function countTo(el, value) {
   const text = String(value);
-  const match = /^([\s\S]*?)(\d+(?:\.\d+)?)([\s\S]*)$/.exec(text);
+  const match = /\d+(?:\.\d+)?/.exec(text);
   if (!match) {
     el.textContent = text;
     el.dataset.shown = text;
     return;
   }
-  const prefix = match[1];
-  const number = Number(match[2]);
-  const suffix = match[3];
-  const decimals = (match[2].split('.')[1] || '').length;
+  const prefix = text.slice(0, match.index);
+  const number = Number(match[0]);
+  const suffix = text.slice(match.index + match[0].length);
+  const decimals = (match[0].split('.')[1] || '').length;
   const shown = Number(el.dataset.shown || 0);
   const start = shown;
   const end = number;
@@ -203,10 +203,10 @@ function switchTheme(button) {
       keyframes,
       { duration: 900, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: pseudo }
     );
-  });
+  }).catch(() => {});
   transition.finished.finally(() => {
     delete root.dataset.themeSweep;
-  });
+  }).catch(() => {});
 }
 
 function themeButton() {

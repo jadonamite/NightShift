@@ -248,8 +248,7 @@ function sanitizeModelText(text: string): string {
     .replace(/`/g, '')
     .replace(/</g, '')
     .replace(/>/g, '')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+    .replace(/!?\[([^\[\]]*)\]\([^()]*\)/g, '$1');
   t = t.replace(/\s+/g, ' ').trim();
   if (t.length > 1200) t = t.slice(0, 1200);
   return t;
