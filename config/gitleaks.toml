@@ -1,0 +1,14 @@
+title = "Night Shift"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "nightshift-seed-phrase"
+description = "Wallet seed phrase"
+regex = '''(?i)(?:mnemonic|seed)[\w .-]{0,30}["'`]?\s*[:=]\s*["'`]?((?:[a-z]{3,8}[ \t]+){11,23}[a-z]{3,8})\b'''
+
+[[rules]]
+id = "nightshift-hex-private-key"
+description = "32-byte hex private key"
+regex = '''(?i)(?:priv(?:ate)?|secret|signer|deployer|wallet)[\w.-]{0,30}["'`]?\s*[:=]\s*["'`]?((?:0x)?[0-9a-f]{64}(?:01)?)\b'''

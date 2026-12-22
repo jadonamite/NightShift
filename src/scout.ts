@@ -49,6 +49,7 @@ export interface RepoState {
   lastCommitDate: string | null;
   remotes: RemoteInfo[];
   needsSnapshot: boolean;
+  error?: string;
 }
 
 export interface ScoutResult {
@@ -135,7 +136,14 @@ export function findRepos(
       try {
         isRepo = statSync(gitDir).isDirectory();
       } catch {
-        /* not a repo */
+        /* If we can't stat .git, it might be a repo with unreadable .git dir.
+           Check if .git exists in the directory listing. */
+        try {
+          const entries = readdirSync(full);
+          isRepo = entries.includes('.git');
+        } catch {
+          /* not a repo */
+        }
       }
 
       if (isRepo) {
@@ -166,10 +174,12 @@ function currentBranch(cwd: string): { branch: string | null; detached: boolean 
   return { branch: abbrev ? abbrev.trim() : null, detached: true };
 }
 
-function repoStatus(cwd: string): RepoStatus {
+function repoStatus(cwd: string): { status: RepoStatus; error?: string } {
   const status: RepoStatus = { modified: [], deleted: [], untracked: [] };
-  const out = gitOrNull(cwd, 'status', ['--porcelain=v1', '-z']);
-  if (!out) return status;
+  const out = gitOrNull(cwd, 'status', ['--porcelain=v1', '-z', '--untracked-files=all']);
+  if (out === null) {
+    return { status, error: 'git status failed' };
+  }
   const entries = parsePorcelainV1Z(out, cwd);
   for (const e of entries) {
     const file: RepoStatusFile = { path: e.path, mtime: e.mtime };
@@ -185,7 +195,7 @@ function repoStatus(cwd: string): RepoStatus {
         break;
     }
   }
-  return status;
+  return { status, error: undefined };
 }
 
 function currentAheadBehind(cwd: string): { ahead: number; behind: number } {
@@ -292,7 +302,7 @@ export function runScout(opts: {
     const relPath = absPath === projectsRoot ? '.' : absPath.slice(projectsRoot.length).replace(/^\//, '');
 
     const { branch, detached } = currentBranch(absPath);
-    const status = repoStatus(absPath);
+    const { status, error } = repoStatus(absPath);
     const { ahead, behind } = currentAheadBehind(absPath);
     const branchInfos = branches(absPath);
     const stashInfos = stashes(absPath);
@@ -317,7 +327,8 @@ export function runScout(opts: {
       stashes: stashInfos,
       lastCommitDate: lastCommit,
       remotes: remoteInfos,
-      needsSnapshot: dirty || hasLocalOnlyBranch || ahead > 0 || hasStash,
+      needsSnapshot: dirty || hasLocalOnlyBranch || ahead > 0 || hasStash || !!error,
+      error,
     });
   }
 
