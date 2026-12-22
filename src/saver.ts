@@ -93,7 +93,7 @@ function ensureDir(p: string): void {
 }
 
 function execGit(cwd: string, args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8' });
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 function gitOrNull(cwd: string, subcommand: string, args: string[] = []): string | null {
@@ -312,7 +312,7 @@ function scanGitleaks(staging: string, reportPath: string): unknown[] {
         '--max-archive-depth',
         '3',
       ],
-      { encoding: 'utf8' },
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     );
     exitCode = 0;
   } catch (err) {
@@ -350,7 +350,7 @@ function scanGitleaks(staging: string, reportPath: string): unknown[] {
 /** Create the bare backup remote if it is missing. */
 function ensureRemote(backupRemote: string): void {
   if (existsSync(backupRemote)) return;
-  execFileSync('git', ['init', '--bare', backupRemote], { encoding: 'utf8' });
+  execFileSync('git', ['init', '--bare', backupRemote], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /** Ensure a work clone exists at workClone, created from backupRemote. */
@@ -360,11 +360,11 @@ function ensureWorkClone(backupRemote: string, workClone: string): void {
   try {
     execFileSync('git', ['clone', backupRemote, workClone], {
       encoding: 'utf8',
-      stdio: 'pipe',
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
   } catch {
     // Remote is empty or clone failed; start an empty work clone.
-    execFileSync('git', ['init', workClone], { encoding: 'utf8' });
+    execFileSync('git', ['init', workClone], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   }
 }
 
@@ -774,7 +774,7 @@ export function runSaver(
           '-m',
           `Night Shift snapshot ${nightId}`,
         ],
-        { cwd: workClone, encoding: 'utf8', env: commitEnv },
+        { cwd: workClone, encoding: 'utf8', env: commitEnv, stdio: ['ignore', 'pipe', 'pipe'] },
       );
       committed = true;
     }
@@ -794,7 +794,7 @@ export function runSaver(
       execFileSync(
         'git',
         ['push', 'origin', branch],
-        { cwd: workClone, encoding: 'utf8', env: commitEnv },
+        { cwd: workClone, encoding: 'utf8', env: commitEnv, stdio: ['ignore', 'pipe', 'pipe'] },
       );
       // Verify push succeeded by checking remote again
       const newRemoteSha = execGit(workClone, ['ls-remote', 'origin', `refs/heads/${branch}`]).split('\t')[0].trim();

@@ -271,7 +271,7 @@ export function gitRun(cwd: string, subcommand: string, args: string[] = []): st
   return execFileSync('git', ['-c', 'core.fsmonitor=false', subcommand, ...args], {
     cwd,
     env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },
-    encoding: 'utf8',
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 50 * 1024 * 1024,
   });
 }

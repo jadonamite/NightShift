@@ -193,7 +193,7 @@ export function flagPm2(
       findings.push({
         flag,
         subject: p.name,
-        detail: `${p.status} restarts=${p.restarts} unstableRestarts=${p.unstableRestarts}`,
+        detail: `Status: ${p.status}. Restarted ${p.restarts} time${p.restarts === 1 ? '' : 's'}.`,
       });
     }
   }
@@ -670,7 +670,7 @@ export async function runMedic(
         findings.push({
           flag: 'stale-cron',
           subject: label,
-          detail: `stale ${interval} min`,
+          detail: `Its log has not changed for two runs or more (one every ${interval} minutes).`,
         });
       }
     }
@@ -680,7 +680,7 @@ export async function runMedic(
       findings.push({
         flag: 'failing-cron',
         subject: label,
-        detail: `${errorLines} error lines in the last 50`,
+        detail: `${errorLines} error line${errorLines === 1 ? '' : 's'} in the last 50 lines of its log.`,
       });
     }
   }
