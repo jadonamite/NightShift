@@ -122,19 +122,25 @@ function openDetail(detail, opener) {
   openDialog(sheet(titleId, detail.title, ...parts), opener);
 }
 
+const NEED_ICONS = { Check: 'shield', Job: 'heartbeat', Commit: 'branch', Backup: 'archive', Shift: 'lamp' };
+
+function needCard(item) {
+  return h('li', { class: item.tag === 'Check' ? 'ln-need is-main' : 'ln-need' },
+    h('span', { class: 'ln-need-icon' }, icon(NEED_ICONS[item.tag] || 'warning', 20)),
+    h('b', {}, item.title),
+    h('small', {}, item.why),
+    h('em', {}, item.tag)
+  );
+}
+
 function openAttention(opener) {
   const items = data.attention || [];
   const titleId = 'dlg-attention-title';
-  const deck = items.map((item, index) => {
-    return h('li', { class: `ln-need t${index % 3}` },
-      h('span', {}, h('b', {}, item.title), h('small', {}, item.why)),
-      h('em', {}, item.tag)
-    );
-  });
   const sheetEl = sheet(titleId, attentionTitle(items.length),
     h('p', { class: 'ln-note' }, items.length === 0 ? 'No secrets, no failing jobs and nothing forgotten.' : 'Most urgent first.'),
-    h('ul', { class: 'ln-deck' }, ...deck)
+    h('ul', { class: 'ln-deck', tabindex: '0', 'aria-labelledby': titleId }, ...items.map(needCard))
   );
+  sheetEl.classList.add('ln-needs');
   openDialog(sheetEl, opener);
 }
 
