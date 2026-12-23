@@ -371,7 +371,7 @@ export function parseCrontab(text: string): ParsedCronLine[] {
       schedule = mSpecial[1];
       command = mSpecial[2];
     } else {
-      const m = /^(\S+(?:\s+\S+){4})(\s*.*)$/s.exec(line);
+      const m = /^(\S+ \S+ \S+ \S+ \S+)(\s*.*)$/s.exec(line);
       if (m) {
         const rawSchedule = m[1];
         command = m[2];
