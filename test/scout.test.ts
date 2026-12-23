@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-import { runScout, type ScoutResult } from '../src/scout.ts';
+import { findRepos, runScout, type ScoutResult } from '../src/scout.ts';
 
 function gitInit(dir: string, branch = 'main'): void {
   execFileSync('git', ['init', '-q', '-b', branch], { cwd: dir, stdio: 'pipe' });
@@ -187,6 +187,20 @@ describe('runScout', () => {
       // Instead verify via a projectsRoot whose .state we can inspect by running again.
       assert.equal(result.nightId, '2024-01-02');
       assert.ok(result.repos.length > 0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('clones inside the state folder are not projects', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ns-scout-state-'));
+    try {
+      const app = join(root, 'app');
+      const stateDir = join(app, '.state');
+      mkdirSync(join(stateDir, 'backup-work'), { recursive: true });
+      gitInit(app);
+      gitInit(join(stateDir, 'backup-work'));
+      assert.deepEqual(findRepos(root, 4, join(root, 'Scripts'), stateDir), [app]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

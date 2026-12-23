@@ -99,6 +99,7 @@ export function findRepos(
   root: string = PROJECTS_ROOT,
   maxDepth: number = MAX_DEPTH,
   scriptsDir: string = join(root, 'Scripts'),
+  stateDir: string = STATE_DIR,
 ): string[] {
   const repos: string[] = [];
 
@@ -119,6 +120,9 @@ export function findRepos(
 
       // Prune Scripts (and anything under it) before stat/read.
       if (isScriptsPath(full, scriptsDir)) continue;
+
+      // Lantern's own state holds its backup clone, which is not a user project.
+      if (full === stateDir) continue;
 
       // Prune well-known dependency/build dirs and .git internals.
       if (PRUNE_DIRS.has(entry)) continue;
