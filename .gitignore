@@ -4,6 +4,8 @@ node_modules
 *.log
 runs/*
 !runs/.gitkeep
+!runs/2026-12-23.log
+!runs/2026-12-23.jsonl
 # Real reports name private projects. Only the redacted sample is public.
 reports/*
 !reports/.gitkeep

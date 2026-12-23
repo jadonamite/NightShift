@@ -25,6 +25,16 @@ It was built for the WeMakeDevs Night Shift hackathon.
 
 If the AI model is unavailable, the backup still runs.
 
+
+## The first real shift
+
+23 December 2026, on the author's laptop.
+
+- [The Morning Report](https://jadonamite.github.io/NightShift/). The names of projects, files and jobs are replaced.
+- [The log](runs/2026-12-23.log), and [the same log with every time in UTC](runs/2026-12-23.jsonl).
+
+The shift ran from 06:50 to 16:58, 31 rounds. The 6 hours without anyone touching it are 10:45:11 to 16:45:11. Before that, two backups failed and were fixed with a restart at 07:45, the internet was down from about 09:05 to 10:26, and the laptop slept from 10:34 to 10:45. At 16:56 the shift was stopped on purpose in the middle of round 31, and carried on with the same command.
+
 ## How a code change gets in
 
 Mender is the only agent that changes code, and only Lantern's own.
