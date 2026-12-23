@@ -1,5 +1,6 @@
 import { join, dirname } from 'node:path';
 import {
+  existsSync,
   mkdirSync,
   readFileSync,
   renameSync,
@@ -101,8 +102,26 @@ export function pickIssue(
   return candidates[0];
 }
 
-export function promptFor(issue: SonarIssue): string {
-  return `Fix the SonarQube issue "${issue.rule}" (${issue.severity}) at ${issue.file}:${issue.line == null ? '?' : issue.line}: ${issue.message}. Make the smallest change that fixes it, keep behaviour the same, and change nothing else. Do not add a comment about this tool. Do not run git. Run npx tsc --noEmit and npm test, then stop. Read files only with \`sed -n\` or \`cat\` in the shell; edit with apply_patch; if the issue cannot be fixed without changing behaviour, change nothing. Only files under src/ may change. Do not change any test.`;
+/** The lines around the issue, so that Tirion does not have to look for them. */
+function linesAround(path: string, line: number | null): string {
+  if (line === null || !existsSync(path)) return '';
+  const from = Math.max(0, line - 9);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .slice(from, line + 8)
+    .map((text, index) => `${from + index + 1}: ${text}`)
+    .join('\n');
+}
+
+export function promptFor(issue: SonarIssue, code = ''): string {
+  return [
+    `Fix the SonarQube issue ${issue.rule} (${issue.severity}) at ${issue.file}:${issue.line ?? '?'}: ${issue.message}`,
+    code === '' ? '' : `The code, with line numbers:
+${code}`,
+    'Make the smallest change that really removes the issue and keeps the behaviour the same. If that is not possible, change nothing.',
+    'Your first action is the edit: ONE python3 heredoc script in the shell that reads the file, asserts that the old text occurs once, replaces it and writes the file. Then run `npx tsc --noEmit` once and stop. The tests are run afterwards by somebody else.',
+    'Only files under src/ may change. Do not change any test, do not add a comment, do not run git, leave no extra files behind.',
+  ].filter(Boolean).join('\n\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -285,26 +304,26 @@ async function setupClone(
   await runTool(tools, ['git', 'config', 'user.email', 'jadonamite@gmail.com'], { cwd: cloneDir, timeoutMs: 60_000 });
 }
 
+/** The model service often refuses calls for a while; a short new attempt works better than a long wait. */
+const TIRION_ATTEMPTS = 4;
+const TIRION_TIMEOUT_MS = 180_000;
+
 async function runTirion(
   ctx: MenderCtx,
   issue: SonarIssue,
 ): Promise<void> {
-  const prompt = promptFor(issue);
+  const prompt = promptFor(issue, linesAround(join(ctx.cloneDir, issue.file), issue.line));
   const args = [
-    '--reasoning-effort', 'low',
+    '--reasoning-effort', 'none',
     '--deny-tool', 'read_slice',
     '--deny-tool', 'grep',
     '--deny-tool', 'glob',
     '--prompt', prompt,
     '--access', 'workspace',
   ];
-  await ctx.tools.run('tirion', args, {
-    cwd: ctx.cloneDir,
-    timeoutMs: 600_000,
-  });
-  const changed = await hasChanges(ctx.tools, ctx.cloneDir);
-  if (!changed) {
-    await ctx.tools.run('tirion', args, { cwd: ctx.cloneDir, timeoutMs: 600_000 });
+  for (let attempt = 0; attempt < TIRION_ATTEMPTS; attempt += 1) {
+    await ctx.tools.run('tirion', args, { cwd: ctx.cloneDir, timeoutMs: TIRION_TIMEOUT_MS });
+    if (await hasChanges(ctx.tools, ctx.cloneDir)) return;
   }
 }
 

@@ -374,7 +374,7 @@ describe('runMender', () => {
     }
   });
 
-  it('12 no change: tirion ran twice, outcome no-change, no push', async () => {
+  it('12 no change: tirion ran four times, outcome no-change, no push', async () => {
     const { dir, cleanup } = makeStateDir();
     try {
       const tools = fakeTools({
@@ -387,7 +387,7 @@ describe('runMender', () => {
       const res = await runMender(baseConfig(dir, tools));
       assert.equal(res.outcome, 'no-change');
       assert.equal(res.reason, 'no change');
-      assert.equal(tools.calls.filter(c => c.cmd === 'tirion').length, 2);
+      assert.equal(tools.calls.filter(c => c.cmd === 'tirion').length, 4);
       assert.equal(tools.calls.filter(c => full(c.cmd, c.args).includes('refs/heads/main')).length, 0);
     } finally {
       cleanup();
