@@ -192,20 +192,6 @@ describe('runScout', () => {
     }
   });
 
-  test('clones inside the state folder are not projects', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ns-scout-state-'));
-    try {
-      const app = join(root, 'app');
-      const stateDir = join(app, '.state');
-      mkdirSync(join(stateDir, 'backup-work'), { recursive: true });
-      gitInit(app);
-      gitInit(join(stateDir, 'backup-work'));
-      assert.deepEqual(findRepos(root, 4, join(root, 'Scripts'), stateDir), [app]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-
   test('untracked folder: lists files inside new untracked folder individually', () => {
     const root = mkdtempSync(join(tmpdir(), 'ns-scout-untracked-'));
     try {
@@ -296,5 +282,18 @@ describe('runScout', () => {
       try { chmodSync(join(repoPath, '.git'), 0o755); } catch {}
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('findRepos', () => {
+  test('clones inside the state folder are not projects', (t) => {
+    const projects = mkdtempSync(join(tmpdir(), 'ns-scout-state-'));
+    t.after(() => rmSync(projects, { recursive: true, force: true }));
+    const app = join(projects, 'app');
+    const state = join(app, '.state');
+    const clone = join(state, 'backup-work');
+    mkdirSync(clone, { recursive: true });
+    [app, clone].forEach((dir) => gitInit(dir));
+    assert.deepEqual(findRepos(projects, 4, join(projects, 'Scripts'), state), [app]);
   });
 });
