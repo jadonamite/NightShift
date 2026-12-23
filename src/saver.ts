@@ -761,6 +761,7 @@ export function runSaver(
     if (changed) {
       const commitEnv = {
         ...process.env,
+        PATH: '/usr/bin:/bin',
         GIT_AUTHOR_NAME: AUTHOR_NAME,
         GIT_AUTHOR_EMAIL: AUTHOR_EMAIL,
         GIT_COMMITTER_NAME: AUTHOR_NAME,
