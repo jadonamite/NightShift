@@ -93,7 +93,7 @@ function ensureDir(p: string): void {
 }
 
 function execGit(cwd: string, args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
 }
 
 function gitOrNull(cwd: string, subcommand: string, args: string[] = []): string | null {
