@@ -144,19 +144,19 @@ describe('night', () => {
   });
 
   it('rounds are spaced and the shift lasts its full time', async (t) => {
-    const n = night(t, {}, { shiftMs: 500, roundMs: 200 });
+    const n = night(t, {}, { shiftMs: 1500, roundMs: 600 });
     const exit = await n.run();
     assert.strictEqual(exit, 0);
     const lines = n.log();
     const starts = lines.filter((line) => line.event === 'round-start');
     assert.strictEqual(starts.length, 3);
     for (let i = 1; i < starts.length; i++) {
-      assert(new Date(starts[i].at).getTime() - new Date(starts[i - 1].at).getTime() >= 190);
+      assert(new Date(starts[i].at).getTime() - new Date(starts[i - 1].at).getTime() >= 590);
     }
     const shiftStart = lines.find((line) => line.event === 'shift-start');
     const shiftEnd = lines.find((line) => line.event === 'shift-end');
     assert(shiftStart && shiftEnd);
-    assert(new Date(shiftEnd.at).getTime() - new Date(shiftStart.at).getTime() >= 500);
+    assert(new Date(shiftEnd.at).getTime() - new Date(shiftStart.at).getTime() >= 1500);
     assert.strictEqual(n.calls.filter((c) => c === 'scout:1').length, 1);
     assert.strictEqual(n.calls.filter((c) => c === 'scout:2').length, 1);
     assert.strictEqual(n.calls.filter((c) => c === 'scout:3').length, 1);
@@ -213,7 +213,7 @@ describe('night', () => {
         if (round === 1) throw new Error('boom test-key https://bob:tok@host/x');
         return DEFAULTS.saver();
       },
-    }, { shiftMs: 80, roundMs: 50, apiKey: 'test-key', fetch: () => Promise.reject(new Error('no model')) });
+    }, { shiftMs: 900, roundMs: 600, apiKey: 'test-key', fetch: () => Promise.reject(new Error('no model')) });
     assert.strictEqual(await n.run(), 0);
     assert(n.calls.includes('medic:1'));
     assert(!n.logText().includes('test-key'));
@@ -226,7 +226,7 @@ describe('night', () => {
     const n = night(t, {
       medic: (round) => ({ ...DEFAULTS.medic(), findings: round === 1 ? [finding] : [] }),
       mender: (round) => fix(round === 1 ? 'merged' : 'rejected'),
-    }, { shiftMs: 80, roundMs: 50 });
+    }, { shiftMs: 900, roundMs: 600 });
     assert.strictEqual(await n.run(), 0);
     assert(n.html().includes('night-bot'));
     assert(n.html().includes('src/merged.ts'));

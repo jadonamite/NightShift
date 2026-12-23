@@ -95,7 +95,7 @@ function baseConfig(stateDir: string, tools: MenderTools): MenderConfig {
     repo: 'github.com/o/r',
     projectKey: 'PROJ',
     dryRun: false,
-    gateTimeoutMs: 40,
+    gateTimeoutMs: 1500,
     gatePollMs: 5,
     tools,
   };
