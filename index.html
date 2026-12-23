@@ -1318,64 +1318,106 @@ div.ln-lists .ln-pill[aria-selected="true"] {
   border-color: transparent;
 }
 
-ul.ln-deck {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0;
+dialog.ln-dialog:has(.ln-needs) {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.ln-sheet.ln-needs {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--background);
+}
+
+.ln-needs h2 {
+  padding: 24px 72px 0 24px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.ln-needs .ln-note {
+  margin: 4px 0 0;
+  padding: 0 72px 16px 24px;
+  font-size: 0.8125rem;
+}
+
+.ln-needs .ln-close {
+  top: 16px;
+  right: 16px;
+  background: var(--secondary);
+}
+
+.ln-needs .ln-close:hover {
+  background: var(--border);
+}
+
+ul.ln-deck {
+  list-style: none;
+  margin: 0;
+  padding: 4px 20px 20px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
 }
 
 li.ln-need {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  border-radius: 24px;
-  color: #fff;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 152px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--card-foreground);
 }
 
-li.ln-need.t0 {
-  background: linear-gradient(180deg, #6F8494, #3A4550);
+.ln-need-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: auto;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
 }
 
-li.ln-need.t1 {
-  background: linear-gradient(180deg, #7E8F2A, #3F4A12);
-}
-
-li.ln-need.t2 {
-  background: linear-gradient(180deg, #A68B97, #5E4752);
-}
-
-li.ln-need span {
-  min-width: 0;
+li.ln-need.is-main .ln-need-icon {
+  background: var(--highlight);
+  color: var(--highlight-foreground);
 }
 
 li.ln-need b {
-  display: block;
-  font-size: 1rem;
-  font-weight: 500;
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 li.ln-need small {
-  display: block;
-  margin-top: 3px;
-  font-size: 0.8125rem;
-  opacity: 0.88;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--label-2);
   overflow-wrap: anywhere;
 }
 
 li.ln-need em {
-  flex-shrink: 0;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: #fff;
-  color: #1C1B1A;
-  font: 500 0.8125rem/1 var(--font-outfit);
-  white-space: nowrap;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font: 400 0.75rem/1.4 var(--font-outfit);
+  color: var(--label-2);
 }
 
 @media (max-width: 600px) {
@@ -1383,8 +1425,39 @@ li.ln-need em {
     padding: 24px 20px;
   }
 
+  ul.ln-deck {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 16px 16px;
+  }
+
+  li.ln-need {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    min-height: 0;
+    padding: 12px 14px;
+  }
+
+  .ln-need-icon {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  li.ln-need b {
+    margin: 0;
+  }
+
+  li.ln-need small {
+    grid-column: 2;
+  }
+
   li.ln-need em {
-    padding: 8px 12px;
+    position: static;
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }
 
@@ -1396,6 +1469,7 @@ li.ln-need em {
 }
 
 .ln-close:focus-visible,
+.ln-deck:focus-visible,
 div.ln-lists .ln-pill:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
@@ -1820,19 +1894,25 @@ function openDetail(detail, opener) {
   openDialog(sheet(titleId, detail.title, ...parts), opener);
 }
 
+const NEED_ICONS = { Check: 'shield', Job: 'heartbeat', Commit: 'branch', Backup: 'archive', Shift: 'lamp' };
+
+function needCard(item) {
+  return h('li', { class: item.tag === 'Check' ? 'ln-need is-main' : 'ln-need' },
+    h('span', { class: 'ln-need-icon' }, icon(NEED_ICONS[item.tag] || 'warning', 20)),
+    h('b', {}, item.title),
+    h('small', {}, item.why),
+    h('em', {}, item.tag)
+  );
+}
+
 function openAttention(opener) {
   const items = data.attention || [];
   const titleId = 'dlg-attention-title';
-  const deck = items.map((item, index) => {
-    return h('li', { class: `ln-need t${index % 3}` },
-      h('span', {}, h('b', {}, item.title), h('small', {}, item.why)),
-      h('em', {}, item.tag)
-    );
-  });
   const sheetEl = sheet(titleId, attentionTitle(items.length),
     h('p', { class: 'ln-note' }, items.length === 0 ? 'No secrets, no failing jobs and nothing forgotten.' : 'Most urgent first.'),
-    h('ul', { class: 'ln-deck' }, ...deck)
+    h('ul', { class: 'ln-deck', tabindex: '0', 'aria-labelledby': titleId }, ...items.map(needCard))
   );
+  sheetEl.classList.add('ln-needs');
   openDialog(sheetEl, opener);
 }
 
