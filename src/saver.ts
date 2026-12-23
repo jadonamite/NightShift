@@ -350,7 +350,7 @@ function scanGitleaks(staging: string, reportPath: string): unknown[] {
 /** Create the bare backup remote if it is missing. */
 function ensureRemote(backupRemote: string): void {
   if (existsSync(backupRemote)) return;
-  execFileSync('git', ['init', '--bare', backupRemote], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  execFileSync('git', ['init', '--bare', backupRemote], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
 }
 
 /** Ensure a work clone exists at workClone, created from backupRemote. */
