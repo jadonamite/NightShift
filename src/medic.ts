@@ -143,7 +143,7 @@ export function parsePm2(jlistJson: string, scriptsDir: string): Pm2Process[] {
     let uptimeSince: string | null = null;
     if (rawUptime !== undefined && rawUptime !== null && typeof rawUptime === 'number') {
       const date = new Date(rawUptime);
-      if (!isNaN(date.getTime()) && date.getTime() >= -8640000000000000 && date.getTime() <= 8640000000000000) {
+      if (!Number.isNaN(date.getTime()) && date.getTime() >= -8640000000000000 && date.getTime() <= 8640000000000000) {
         uptimeSince = date.toISOString();
       }
     }
