@@ -273,7 +273,7 @@ function remotes(cwd: string): RemoteInfo[] {
     if (seen.has(name)) continue;
     seen.add(name);
     // strip user:token@ credentials
-    url = url.replace(/^(https?|git):\/\/[^@\/#?]*:[^@\/#?]*@/, '$1://');
+    url = url.replace(/^(https?|git):\/\/[^@\/]*@/, '$1://');
     result.push({ name, url });
   }
   return result;
