@@ -361,10 +361,11 @@ function ensureWorkClone(backupRemote: string, workClone: string): void {
     execFileSync('git', ['clone', backupRemote, workClone], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      env: { PATH: '/usr/bin:/bin' },
     });
   } catch {
     // Remote is empty or clone failed; start an empty work clone.
-    execFileSync('git', ['init', workClone], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    execFileSync('git', ['init', workClone], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: '/usr/bin:/bin' } });
   }
 }
 
