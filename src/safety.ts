@@ -67,7 +67,7 @@ export function isScriptsPath(filePath: string, scriptsDir: string = SCRIPTS_DIR
 // ---------------------------------------------------------------------------
 
 export function stripCredentials(remoteUrl: string): string {
-  return remoteUrl.replace(/^(https?|git):\/\/[^@\/#?]*:[^@\/#?]*@/, '$1://');
+  return remoteUrl.replace(/^(https?|git):\/\/[^@]*@/, '$1://');
 }
 
 // ---------------------------------------------------------------------------
